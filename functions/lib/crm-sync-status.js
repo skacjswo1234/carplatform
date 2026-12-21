@@ -19,6 +19,7 @@ export async function ensureInquiryCrmSyncColumns(db) {
   await ensureColumn(db, 'inquiries', 'crm_sync_status', "TEXT NOT NULL DEFAULT 'pending'");
   await ensureColumn(db, 'inquiries', 'crm_sync_detail', 'TEXT');
   await ensureColumn(db, 'inquiries', 'crm_synced_at', 'TEXT');
+  await ensureColumn(db, 'inquiries', 'inflow_json', 'TEXT');
 }
 
 export async function updateInquiryCrmSync(db, inquiryId, syncResult) {
@@ -65,7 +66,7 @@ export async function listInquiriesNeedingCrmSync(db, { since = '', limit = 100 
   const result = await db
     .prepare(
       `SELECT id, wr_name as name, wr_subject as phone, wr_7 as affiliation,
-              wr_3 as vehicle_type, wr_4 as car_name, created_at,
+              wr_3 as vehicle_type, wr_4 as car_name, created_at, inflow_json,
               crm_sync_status, crm_sync_detail
        FROM inquiries
        WHERE ${where}

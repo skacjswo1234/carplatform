@@ -2,6 +2,23 @@ import { isIpBlocked, ensureBlockedIpsTable } from '../lib/ip-block.js';
 import { getCrmDb, getCrmPhoneStatus, syncInquiryToCrmWithRetry } from '../lib/crm-reentry.js';
 import { ensureInquiryCrmSyncColumns, updateInquiryCrmSync } from '../lib/crm-sync-status.js';
 
+const INFLOW_KEYS = [
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+  'NaPm', 'napm', 'n_media', 'n_query', 'n_ad', 'n_keyword', 'n_rank', 'n_campaign', 'n_ad_group',
+  'ttclid', 'gclid', 'fbclid', 'kclid', 'landing_url', 'referrer',
+];
+
+function pickInquiryInflow(body) {
+  const source = body && typeof body.inflow === 'object' && body.inflow ? body.inflow : (body || {});
+  const picked = {};
+  for (const key of INFLOW_KEYS) {
+    const value = source[key];
+    if (value == null || value === '') continue;
+    picked[key] = String(value).trim().slice(0, key === 'landing_url' || key === 'referrer' ? 500 : 180);
+  }
+  return picked;
+}
+
 // SQL 인젝션 방지 함수
 function sanitizeInput(value) {
   if (!value || typeof value !== 'string') return value;
@@ -381,6 +398,7 @@ export async function onRequestPost(context) {
   try {
     const body = await request.json();
     let { name, phone, affiliation, vehicle_type, car_name, ip: bodyIp } = body;
+    const inflow = pickInquiryInflow(body);
 
     const serverIp = getClientIP(request);
     const ip = serverIp && serverIp !== 'unknown'
@@ -637,14 +655,14 @@ export async function onRequestPost(context) {
     const clientIp = ip && ip !== 'unknown' ? ip : null;
     try {
       result = await db.prepare(`
-        INSERT INTO inquiries (wr_name, wr_subject, wr_7, wr_3, wr_4, client_ip, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, 'new', ?)
-      `).bind(sanitizedName, phoneNumber, sanitizedAffiliation, sanitizedVehicleType, sanitizedCarName || null, clientIp, kstDateTime).run();
+        INSERT INTO inquiries (wr_name, wr_subject, wr_7, wr_3, wr_4, client_ip, status, created_at, inflow_json)
+        VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?)
+      `).bind(sanitizedName, phoneNumber, sanitizedAffiliation, sanitizedVehicleType, sanitizedCarName || null, clientIp, kstDateTime, JSON.stringify(inflow)).run();
     } catch (_) {
       result = await db.prepare(`
-        INSERT INTO inquiries (wr_name, wr_subject, wr_7, wr_3, wr_4, status, created_at)
-        VALUES (?, ?, ?, ?, ?, 'new', ?)
-      `).bind(sanitizedName, phoneNumber, sanitizedAffiliation, sanitizedVehicleType, sanitizedCarName || null, kstDateTime).run();
+        INSERT INTO inquiries (wr_name, wr_subject, wr_7, wr_3, wr_4, status, created_at, inflow_json)
+        VALUES (?, ?, ?, ?, ?, 'new', ?, ?)
+      `).bind(sanitizedName, phoneNumber, sanitizedAffiliation, sanitizedVehicleType, sanitizedCarName || null, kstDateTime, JSON.stringify(inflow)).run();
     }
 
     if (result.success) {
@@ -667,6 +685,8 @@ export async function onRequestPost(context) {
         memo: sanitizedCarName || '',
         vehicle_timing: sanitizedCarName || '',
         registered_at: kstDateTime,
+        inflow,
+        ...inflow,
       };
 
       let syncResult = { ok: false, reason: 'not_started' };

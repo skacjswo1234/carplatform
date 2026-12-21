@@ -648,7 +648,10 @@ async function saveInquiry() {
         affiliation: document.querySelector('input[name="wr_7"]:checked')?.value || null,
         vehicle_type: document.querySelector('input[name="wr_3"]:checked')?.value || null,
         car_name: carName || null,
-        ip: clientIP
+        ip: clientIP,
+        inflow: window.CpInflow && typeof window.CpInflow.payload === 'function'
+            ? window.CpInflow.payload()
+            : {}
     };
 
     try {

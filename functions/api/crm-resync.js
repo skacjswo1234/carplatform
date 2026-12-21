@@ -67,7 +67,18 @@ function toPayload(row) {
     memo: String(row.car_name || ''),
     vehicle_timing: String(row.car_name || ''),
     registered_at: String(row.created_at || toKstDatetime()),
+    ...parseInflow(row.inflow_json),
+    inflow: parseInflow(row.inflow_json),
   };
+}
+
+function parseInflow(raw) {
+  try {
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
 }
 
 export async function onRequestOptions() {
