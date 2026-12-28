@@ -790,33 +790,25 @@ function showCompletionModal() {
         
         if (countdownSeconds <= 0) {
             clearInterval(redirectTimer);
-            closeCompletionStay();
+            redirectToMainSite();
         }
     }, 1000);
 }
 
 function updateCountdown(element) {
     if (element && countdownSeconds > 0) {
-        element.textContent = `${countdownSeconds}초 후 안내가 닫힙니다.`;
+        element.textContent = `${countdownSeconds}초 후 자동으로 이동합니다.`;
     } else if (element && countdownSeconds <= 0) {
-        element.textContent = '감사합니다.';
+        element.textContent = '이동 중...';
     }
 }
 
-// 추가 문의 폼(ver2)으로 보내지 않음 — 이중 문의·채널 혼동 방지
-function closeCompletionStay() {
+// 문의 접수 완료 후 랜딩페이지(carplatform-ver2)로 이동
+function redirectToMainSite() {
     if (redirectTimer) {
         clearInterval(redirectTimer);
         redirectTimer = null;
     }
 
-    const modal = document.getElementById('completionModal');
-    if (modal) {
-        modal.classList.add('hidden');
-    }
-}
-
-// 하위 호환: 기존 버튼 핸들러가 redirectToMainSite를 호출해도 동일 동작
-function redirectToMainSite() {
-    closeCompletionStay();
+    window.location.href = '/carplatform-ver2/';
 }
