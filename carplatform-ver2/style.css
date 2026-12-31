@@ -1359,31 +1359,10 @@ body {
     color: #666666;
 }
 
-.kakao-float {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    z-index: 998;
-    width: 180px;
-    height: 180px;
-    transition: transform 0.3s;
-    cursor: pointer;
-}
-
-.kakao-float:hover {
-    transform: scale(1.05);
-}
-
-.kakao-float img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
 /* 미니 상담폼 */
 .mini-consultation {
     position: fixed;
-    bottom: 220px;
+    bottom: 30px;
     right: 30px;
     width: 280px;
     background: #fff;
@@ -1512,8 +1491,7 @@ body {
     align-items: center;
 }
 
-.mobile-consult-btn,
-.mobile-kakao-btn {
+.mobile-consult-btn {
     flex: 1;
     display: flex;
     justify-content: center;
@@ -1523,13 +1501,11 @@ body {
     transition: transform 0.2s;
 }
 
-.mobile-consult-btn:active,
-.mobile-kakao-btn:active {
+.mobile-consult-btn:active {
     transform: scale(0.95);
 }
 
-.mobile-consult-btn img,
-.mobile-kakao-btn img {
+.mobile-consult-btn img {
     max-width: 100%;
     height: auto;
     max-height: 50px;
@@ -1538,7 +1514,7 @@ body {
 /* Top 버튼 */
 .top-btn {
     position: fixed;
-    bottom: 230px; /* 카카오톡 아이콘(bottom: 30px) + 높이(180px) + 간격(20px) = 230px */
+    bottom: 390px; /* 미니 상담폼 위에 배치 */
     right: 30px;
     width: 50px;
     height: 50px;
@@ -1798,10 +1774,6 @@ body {
         gap: 30px;
     }
 
-    .kakao-float {
-        display: none; /* 모바일에서 숨김 */
-    }
-
     .mini-consultation {
         display: none; /* 모바일에서 숨김 */
     }
@@ -1811,7 +1783,7 @@ body {
     }
 
     .top-btn {
-        bottom: 220px; /* 모바일: 카카오톡 아이콘 아래 배치 */
+        bottom: 90px; /* 모바일 고정 상담 띠지 위에 배치 */
         right: 20px;
         width: 45px;
         height: 45px;
@@ -1919,11 +1891,10 @@ body {
     }
 
     .top-btn {
-        bottom: 30px;
+        bottom: 90px;
         right: 20px;
         width: 40px;
         height: 40px;
-        margin-top: 20px; /* 카카오톡 아이콘과의 간격 */
     }
 
     .top-btn svg {
